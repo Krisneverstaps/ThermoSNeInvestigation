@@ -1,0 +1,20 @@
+# Raw ZTF datasets and other local data
+data/
+
+# Generated CSVs and figures (current and historical)
+**/results/
+**/figures/
+*.csv
+*.parquet
+*.fits
+*.fit
+*.fz
+
+# Python and local environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.DS_Store

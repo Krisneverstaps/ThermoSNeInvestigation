@@ -13,7 +13,7 @@ figures = project / "figures"
 figures.mkdir(parents=True, exist_ok=True)
 
 sn_names = ["ZTF22aahhywm"]
-phase_limits = (-20, -10)
+phase_limits = (-20, 70)
 snr_threshold = 5.0
 reference_zp = 30.0
 

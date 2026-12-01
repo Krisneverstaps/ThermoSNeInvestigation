@@ -50,6 +50,7 @@ for col in ["z", "t0", "t0_err", "spec_mjd", "stat_snr", "sys_snr"]:
 # Correct the time since SALT2 maximum for cosmological time dilation.
 spec["phase"] = (spec["spec_mjd"] - spec["t0"]) / (1 + spec["z"])
 spec["phase_err_t0"] = spec["t0_err"] / (1 + spec["z"])
+
 spec.loc[(spec["z"] <= -1) | ~np.isfinite(spec["phase"]), "phase"] = np.nan
 
 sn.to_csv(results / "sn_catalogue.csv", index=False)

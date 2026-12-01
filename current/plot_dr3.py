@@ -151,6 +151,7 @@ def nightly_bin(lc, z, t0):
     nightly.loc[detected, "mag"] = reference_zp - 2.5 * np.log10(nightly.loc[detected, "flux"])
     nightly.loc[detected, "mag_err"] = (2.5 / np.log(10) * nightly.loc[detected, "flux_err"]
                                        / nightly.loc[detected, "flux"])
+    
     # A limit measures sensitivity, not the supernova's magnitude.
     nightly["mag_limit"] = reference_zp - 2.5 * np.log10(snr_threshold * nightly["flux_err"])
 
@@ -169,9 +170,9 @@ def nightly_bin(lc, z, t0):
     return nightly
 
 
-# --------------------------------------------------
+
 # Plot nightly-binned light curve
-# --------------------------------------------------
+
 def plot_lightcurve(name, nightly, selected):
     view = nightly.loc[nightly["phase"].between(*phase_limits)].copy()
     suspect = view.loc[~view["is_detection"]].sort_values("mag_limit")

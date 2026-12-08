@@ -22,7 +22,7 @@ if gp.groupby("sn_name")["z"].nunique(dropna=False).gt(1).any():
     raise ValueError("Different redshifts are listed for the same SN")
 
 sne = gp[["sn_name", "z"]].drop_duplicates("sn_name").copy()
-valid = sne["z"].notna() & (sne["z"] > 0)
+valid = np.isfinite(sne["z"]) & (sne["z"] > 0)
 cosmology = FlatLambdaCDM(H0=H0, Om0=OMEGA_M)
 
 z = sne.loc[valid, "z"].to_numpy()
@@ -41,7 +41,7 @@ out = RESULTS / "distances"
 out.mkdir(parents=True, exist_ok=True)
 sne.to_csv(out / "sn_distances.csv", index=False)
 
-mangling_file = RESULTS / "spectral_mangling/mangling_summary.csv"
+mangling_file = PROJECT / "results/riddler/spectral_mangling_explicit_padding/mangling_summary.csv"
 if mangling_file.exists():
     mangled = pd.read_csv(mangling_file)
     mangled = mangled[mangled["status"] == "ok"]

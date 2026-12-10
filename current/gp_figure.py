@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from photometric_gp import fit_gp, PHASE_RANGE
+from historical.photometric_gp import fit_gp, PHASE_RANGE
 
 import matplotlib
 matplotlib.use("TkAgg")

@@ -33,7 +33,7 @@ INTERCEPT_ERR = 0.03
 SLOPE_ERR = 0.03
 INTRINSIC_SCATTER = 0.81    # Published residual scatter, rest-frame days
 
-# Provisional assumptions, not inferred/calibrated by Miller et al.
+# Provisional assumptions
 MIN_PRIOR_HALF_WIDTH_REST_D = 5.0
 REVIEW_PRIOR_HALF_WIDTH_REST_D = 10.0
 PRIOR_SIGMA_MULTIPLIER = 2.0
@@ -105,7 +105,7 @@ def make_explosion_priors(objects, accepted, *, min_half_width, review_half_widt
 
     # Possible explosion can precede first optical light by up to 'dark_phase'
     # IN ADDITION TO the symmetric uncertainty allowance. It is a pragmatic
-    # buffer, not a constraint on the actual astrophysical dark-phase duration.
+    # buffer
     objects["provisional_explosion_mjd_min"] = (
         objects["first_light_mjd"] - half_width_obs - dark_phase * frame_factor
     )

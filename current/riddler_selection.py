@@ -7,6 +7,7 @@ max_z = 0.06
 phase_min = -11
 phase_max = 5
 min_snr = 10
+min_snr_extended = 9
 epoch_gaps = [1, 2, 3, 4, 5]   # Minimum separation in rest-frame days
 
 # Data locations
@@ -153,5 +154,107 @@ discovery.to_csv(output / "spectra_discovery.csv", index=False)
 discovery_sne.to_csv(output / "sne_discovery.csv", index=False)
 epochs.to_csv(output / "sne_epoch_spacing.csv", index=False)
 instruments.to_csv(output / "instrument_snr.csv", index=False)
+
+
+# Broader sample for photometric calibration
+# I keep the original SNR >= 10 selection for comparison with the earlier work.
+# The minimum sample includes individual spectra with SNR >= 8, so that the
+# temporal cuts can be applied after mangling rather than before it.
+
+minimum = spec.copy()
+
+for column in ["z", "phase", "sys_snr", "spec_mjd", "t0"]:
+    minimum[column] = pd.to_numeric(minimum[column], errors="coerce")
+
+for column in ["sn_name", "spec_name", "instrument"]:
+    minimum[column] = minimum[column].astype("string").str.strip()
+
+nearby_minimum = minimum[
+    minimum["z"].gt(0) & minimum["z"].le(max_z)
+]
+
+phased_minimum = nearby_minimum[
+    nearby_minimum["phase"].between(phase_min, phase_max)
+]
+
+snr_minimum = phased_minimum[
+    np.isfinite(phased_minimum["sys_snr"])
+    & (phased_minimum["sys_snr"] >= min_snr_extended)
+]
+
+
+# SEDM is excluded as a provisional safeguard against low spectral resolution.
+# This does not guarantee that every remaining spectrum has R >= 300.
+
+is_sedm = snr_minimum["instrument"].str.contains(
+    "SEDM", case=False, regex=False, na=False
+)
+
+non_sedm = snr_minimum.loc[~is_sedm]
+
+
+# Check the metadata needed for GP interpolation and distance calculations
+valid = (
+    np.isfinite(non_sedm["spec_mjd"])
+    & np.isfinite(non_sedm["t0"])
+)
+
+for column in ["sn_name", "spec_name", "instrument"]:
+    valid &= (
+        non_sedm[column].notna()
+        & non_sedm[column].ne("").fillna(False)
+    )
+
+minimum = non_sedm.loc[valid].copy()
+
+if minimum.duplicated(["sn_name", "spec_name"]).any():
+    raise ValueError("Repeated SN and spectrum name pairs in minimum selection")
+
+minimum = minimum.sort_values(
+    ["sn_name", "spec_mjd"]
+).reset_index(drop=True)
+
+
+# Record the selection cuts for the broader sample
+minimum_stages = [
+    ("Full DR3", spec),
+    (f"0 < z <= {max_z}", nearby_minimum),
+    (f"Phase {phase_min} to +{phase_max} d", phased_minimum),
+    (f"Systematic SNR >= {min_snr_extended}", snr_minimum),
+    ("Exclude SEDM", non_sedm),
+    ("Valid metadata", minimum)
+]
+
+minimum_cutflow = pd.DataFrame([
+    {
+        "selection": label,
+        "n_sne": df["sn_name"].nunique(),
+        "n_spectra": len(df)
+    }
+    for label, df in minimum_stages
+])
+
+print("\nMinimum spectroscopic selection for GP interpolation")
+print(minimum_cutflow.to_string(index=False))
+
+
+# Compare the two SNR limits without imposing any temporal requirement
+standard_snr = minimum[minimum["sys_snr"] >= min_snr]
+lower_snr = minimum[minimum["sys_snr"] < min_snr]
+
+print(f"\nSNR >= {min_snr}: {len(standard_snr):,} spectra, "
+      f"{standard_snr['sn_name'].nunique():,} SNe")
+
+print(f"{min_snr_extended} <= SNR < {min_snr}: "
+      f"{len(lower_snr):,} spectra, "
+      f"{lower_snr['sn_name'].nunique():,} SNe")
+
+print(f"Additional SNe at lower SNR limit: "
+      f"{minimum['sn_name'].nunique() - standard_snr['sn_name'].nunique():,}")
+
+
+# Save the minimum selection for the photometric calibration pipeline
+minimum.to_csv(output / "spectra_minimum.csv", index=False)
+minimum_cutflow.to_csv(output / "cutflow_minimum.csv", index=False)
 
 print(f"\nSaved selection tables in {output}")

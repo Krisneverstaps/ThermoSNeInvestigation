@@ -34,7 +34,6 @@ MAX_SHAPE_CHANGE = 2.5
 # The standardized DR3 ASCII spectra contain: wavelength, flux, two error
 # estimates. Based on the current dataset inspection, the 4th column is
 # consistently populated, while the 3rd may contain the -99 sentinel.
-# Confirm the archive's exact error definitions before scientific inference.
 DR3_STAT_ERR_COL = 2      # Zero-based index, original column 3
 DR3_COMMON_ERR_COL = 3    # Zero-based index, original column 4
 INITIAL_WEIGHT = 1.0     # Uniform weighting; masks to be defined separately
@@ -231,7 +230,7 @@ def mangled_flux(result, wave, bands, target):
 
 
 def pad_for_mangling(wave, flux, bands):
-    """Temporarily extend to the selected filter boundaries, not saved data."""
+    """Temporarily extend to the selected filter boundaries"""
     if any(coverage(wave, b) < MIN_COVERAGE for b in bands):
         raise ValueError("Insufficient coverage for temporary padding")
     lo = min(float(np.min(fset[b].wave)) for b in bands) - 102.0

@@ -5,3 +5,5 @@ scipy==1.17.1
 george==0.4.4
 snpy==2.7.4
 astropy==7.2.0
+astroquery==0.4.12
+sfdmap2==0.2.2.post3
